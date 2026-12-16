@@ -254,18 +254,20 @@
     const number = String(state.content.site.whatsappNumber || "").replace(/\D/g, "");
     if (!number) {
       notify("WhatsApp number is not set. Please contact the site owner.");
-      return;
+      return false;
     }
     window.open(`https://wa.me/${number}?text=${encodeURIComponent(message)}`, "_blank", "noopener");
+    return true;
   }
 
   function openEmail(subject, message) {
     const email = String(state.content.site.email || "").trim();
     if (!email) {
       notify("Email address is not set. Please contact the site owner.");
-      return;
+      return false;
     }
     window.location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`;
+    return true;
   }
 
   function toggleCart(open) {
@@ -376,8 +378,16 @@
       const remarksLine = remarks ? `Remarks / requirements: ${remarks}\n` : "";
       const subject = `Export quote request — ${state.content.site.companyName}`;
       const message = `EXPORT QUOTE REQUEST — ${state.content.site.companyName}\nName: ${form.get("buyer")}\nCompany: ${company}\nDestination: ${form.get("destination") || "Not specified"}\nPreferred currency: ${form.get("currency")}\n${remarksLine}------------------------\n${items}\n------------------------\nPlease send your best quotation and lead time.`;
-      if (event.submitter?.dataset.channel === "email") openEmail(subject, message);
-      else openWhatsApp(`*EXPORT QUOTE REQUEST — ${state.content.site.companyName}*\nName: *${form.get("buyer")}*\nCompany: ${company}\nDestination: ${form.get("destination") || "Not specified"}\nPreferred currency: ${form.get("currency")}\n${remarksLine}------------------------\n${items}\n------------------------\nPlease send your best quotation & lead time.`);
+      const opened = event.submitter?.dataset.channel === "email"
+        ? openEmail(subject, message)
+        : openWhatsApp(`*EXPORT QUOTE REQUEST — ${state.content.site.companyName}*\nName: *${form.get("buyer")}*\nCompany: ${company}\nDestination: ${form.get("destination") || "Not specified"}\nPreferred currency: ${form.get("currency")}\n${remarksLine}------------------------\n${items}\n------------------------\nPlease send your best quotation & lead time.`);
+      if (opened) {
+        state.cart = [];
+        event.currentTarget.reset();
+        renderCart();
+        renderProducts();
+        toggleCart(false);
+      }
     });
 
     const menuButton = byId("menu-toggle");

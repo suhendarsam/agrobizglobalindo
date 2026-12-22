@@ -254,18 +254,20 @@
     const number = String(state.content.site.whatsappNumber || "").replace(/\D/g, "");
     if (!number) {
       notify("WhatsApp number is not set. Please contact the site owner.");
-      return;
+      return false;
     }
     window.open(`https://wa.me/${number}?text=${encodeURIComponent(message)}`, "_blank", "noopener");
+    return true;
   }
 
   function openEmail(subject, message) {
     const email = String(state.content.site.email || "").trim();
     if (!email) {
       notify("Email address is not set. Please contact the site owner.");
-      return;
+      return false;
     }
     window.location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`;
+    return true;
   }
 
   function toggleCart(open) {
@@ -370,14 +372,27 @@
         return;
       }
       const form = new FormData(event.currentTarget);
+      const destination = String(form.get("destination") || "").trim();
+      if (!destination) {
+        notify("Enter a destination port or city before sending.");
+        event.currentTarget.elements.destination.focus();
+        return;
+      }
       const items = state.cart.map((item, index) => `${index + 1}. ${item.name} (${item.sku}) — Qty: ${item.qty} ${item.unit}`).join("\n");
       const company = form.get("company") || "Not specified";
       const remarks = String(form.get("remarks") || "").trim();
       const remarksLine = remarks ? `Remarks / requirements: ${remarks}\n` : "";
       const subject = `Export quote request — ${state.content.site.companyName}`;
-      const message = `EXPORT QUOTE REQUEST — ${state.content.site.companyName}\nName: ${form.get("buyer")}\nCompany: ${company}\nDestination: ${form.get("destination") || "Not specified"}\nPreferred currency: ${form.get("currency")}\n${remarksLine}------------------------\n${items}\n------------------------\nPlease send your best quotation and lead time.`;
-      if (event.submitter?.dataset.channel === "email") openEmail(subject, message);
-      else openWhatsApp(`*EXPORT QUOTE REQUEST — ${state.content.site.companyName}*\nName: *${form.get("buyer")}*\nCompany: ${company}\nDestination: ${form.get("destination") || "Not specified"}\nPreferred currency: ${form.get("currency")}\n${remarksLine}------------------------\n${items}\n------------------------\nPlease send your best quotation & lead time.`);
+      const message = `EXPORT QUOTE REQUEST — ${state.content.site.companyName}\nName: ${form.get("buyer")}\nCompany: ${company}\nDestination: ${destination}\nPreferred currency: ${form.get("currency")}\n${remarksLine}------------------------\n${items}\n------------------------\nPlease send your best quotation and lead time.`;
+      const opened = event.submitter?.dataset.channel === "email"
+        ? openEmail(subject, message)
+        : openWhatsApp(`*EXPORT QUOTE REQUEST — ${state.content.site.companyName}*\nName: *${form.get("buyer")}*\nCompany: ${company}\nDestination: ${destination}\nPreferred currency: ${form.get("currency")}\n${remarksLine}------------------------\n${items}\n------------------------\nPlease send your best quotation & lead time.`);
+      if (!opened) return;
+      state.cart = [];
+      event.currentTarget.reset();
+      renderCart();
+      renderProducts();
+      toggleCart(false);
     });
 
     const menuButton = byId("menu-toggle");

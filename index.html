@@ -14,7 +14,7 @@
       gtag('js', new Date());
       gtag('config', 'G-10H2YS0K7H');
     </script>
-    <link rel="stylesheet" href="styles.css?v=cart-final-20261216">
+    <link rel="stylesheet" href="styles.css?v=header-quote-flow-20261222">
     <script src="site.js" defer></script>
   </head>
   <body>
@@ -34,6 +34,14 @@
         <a href="#export-process">Export process</a>
         <a href="#contact">Contact</a>
       </nav>
+      <div class="store-links" aria-label="Download our app">
+        <a class="store-badge" href="https://play.google.com/store/search?q=Agrobiz%20Global%20Indo&amp;c=apps" target="_blank" rel="noopener noreferrer" aria-label="Search for Agrobiz Global Indo on Google Play">
+          <span class="store-badge-full">Google Play</span><span class="store-badge-short">Android</span>
+        </a>
+        <a class="store-badge" href="https://apps.apple.com/us/search?term=Agrobiz%20Global%20Indo" target="_blank" rel="noopener noreferrer" aria-label="Search for Agrobiz Global Indo on the App Store">
+          <span class="store-badge-full">App Store</span><span class="store-badge-short">Apple</span>
+        </a>
+      </div>
       <button id="header-cart" class="button button-small cart-button" type="button" data-action="open-cart">Quote cart <span id="header-cart-count">0</span></button>
     </header>
 
@@ -122,7 +130,7 @@
             <label>Name <span aria-hidden="true">*</span><input name="name" required autocomplete="name"></label>
             <label>Company<input name="company" autocomplete="organization"></label>
           </div>
-          <label>Destination port / city<input name="destination" placeholder="e.g. Singapore, Colombo, Dubai"></label>
+          <label>Destination port / city <span aria-hidden="true">*</span><input name="destination" required placeholder="e.g. Singapore, Colombo, Dubai"></label>
           <label>Preferred currency
             <select name="currency">
               <option>USD</option><option>IDR</option><option>LKR</option>
